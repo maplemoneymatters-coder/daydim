@@ -1,0 +1,72 @@
+# Daydim — publishing guide
+
+This folder has everything needed to ship Daydim two ways: as an installable
+PWA (no store, no review), or as a native iOS/Android app via Capacitor.
+
+## What's already done
+- `www/index.html` — the app, with a manifest link, icons, and a
+  service-worker registration already wired in
+- `www/manifest.json` — app name, icons, colors, standalone display mode
+- `www/sw.js` — caches the app shell so it works offline once installed
+- `www/icon-*.png` — generated app icons (192, 512, maskable, apple-touch)
+- `capacitor.config.json` + `package.json` — native app scaffold
+
+Everything in the app runs 100% on-device (Web Audio API) — there is no
+backend, no API keys, and no user data collected. Nothing to secure on a
+server, because there is no server.
+
+---
+
+## Option A — Ship as a PWA (fastest)
+
+1. Upload the contents of `www/` to any HTTPS static host — Netlify, Vercel,
+   Cloudflare Pages, or GitHub Pages all work and give free TLS certs.
+2. Visit the URL on an iPhone (Safari) or Android phone (Chrome).
+3. Use "Add to Home Screen" — it installs like a native app, works offline,
+   and needs no store account or review.
+
+Nothing more to do — this path requires no App Store / Play Console fees.
+
+---
+
+## Option B — Ship to the App Store / Play Store (Capacitor)
+
+Run these locally (requires Node.js, and Xcode for iOS / Android Studio for
+Android — this sandbox has no network access to install packages, so run
+this on your own machine):
+
+```bash
+cd shade-app
+npm install
+npx cap init "Daydim" "com.yourcompany.daydim" --web-dir=www
+npx cap add ios
+npx cap add android
+npx cap sync
+```
+
+Then:
+- **iOS**: `npx cap open ios` → opens Xcode. Set your Team/signing cert,
+  archive, and upload via App Store Connect. Requires the $99/year Apple
+  Developer Program.
+- **Android**: `npx cap open android` → opens Android Studio. Build a signed
+  App Bundle (`.aab`), upload to Google Play Console. Requires the one-time
+  $25 Google Play registration fee.
+
+### Before submitting, change these
+- `appId` in `capacitor.config.json` — replace `com.yourcompany.daydim` with
+  your own reverse-domain ID (must be unique across both stores)
+- App icon — regenerate at higher resolution / your own art if you want a
+  custom look beyond the placeholder generated here
+- Add a privacy policy URL (required by both stores) — since this app
+  collects no data, it can simply state that plainly
+
+### Security checklist for submission
+- [x] Served over HTTPS only (required by iOS App Transport Security and
+      Android's default network security config)
+- [x] No API keys, tokens, or secrets in client code
+- [x] No user data collected — declare "No data collected" in Apple's
+      Privacy Nutrition Label and Google's Data Safety form
+- [ ] Keep your Apple signing certificate and Google Play upload key private
+      — never commit them to a public repo
+- [ ] If you later add a backend (accounts, cloud sync), use TLS 1.2+,
+      OAuth2/JWT auth, and rate-limit every endpoint

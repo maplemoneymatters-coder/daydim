@@ -1,0 +1,16 @@
+{
+  "name": "Daydim — daytime sleep sounds",
+  "short_name": "Daydim",
+  "description": "Sound cover for daytime sleep. Generates calming noise locally on your device.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121019",
+  "theme_color": "#D9D2EA",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
